@@ -130,7 +130,7 @@ Future<void> promptPasteSecret(BuildContext context) async {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            '在网页端「连接说明」处可查看或生成密钥，粘贴到此处即可（仅保存在本机安全存储）。',
+            '在网页端控制台的「我的 OIDC 客户端凭据」处可查看或生成密钥，粘贴到此处即可（仅保存在本机安全存储）。',
             style: TextStyle(fontSize: 12.5),
           ),
           const SizedBox(height: 12),
