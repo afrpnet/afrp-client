@@ -55,6 +55,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Provide unzip shim (runner image dropped unzip)
+        shell: bash
+        run: |
+          BIN_DIR="$(cygpath -u "$RUNNER_TEMP")/unzip-shim"
+          mkdir -p "$BIN_DIR"
+          cp tool/unzip-shim/unzip "$BIN_DIR/unzip"
+          chmod +x "$BIN_DIR/unzip"
+          echo "$(cygpath -w "$BIN_DIR")" >> "$GITHUB_PATH"
+
       - name: Verify version consistency
         shell: bash
         run: 'bash tool/sync-version.sh --check "${GITHUB_REF_NAME#v}"'
@@ -136,6 +145,15 @@ jobs:
       FRPC_VERSION: ${{ needs.create-release.outputs.frpc_version }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Provide unzip shim (runner image dropped unzip)
+        shell: bash
+        run: |
+          BIN_DIR="$(cygpath -u "$RUNNER_TEMP")/unzip-shim"
+          mkdir -p "$BIN_DIR"
+          cp tool/unzip-shim/unzip "$BIN_DIR/unzip"
+          chmod +x "$BIN_DIR/unzip"
+          echo "$(cygpath -w "$BIN_DIR")" >> "$GITHUB_PATH"
 
       - name: Verify version consistency
         shell: bash

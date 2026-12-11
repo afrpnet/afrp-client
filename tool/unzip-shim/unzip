@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# unzip 替身：Windows runner 新镜像（win25-vs2026，2026-12-07 起）不再自带 unzip，
+# 而 flutter-action 内部解 Flutter SDK 与构建脚本解 frpc 压缩包都依赖它，
+# 这里用系统自带的 bsdtar 解包，bsdtar 不可用时退回 PowerShell 的 Expand-Archive。
+#
+# 支持的用法：
+#   unzip -q -o <archive> -d <dir>                 （flutter-action）
+#   unzip -o -j <archive> "<pattern>" -d <dir>     （构建脚本，通配 + 平铺）
+set -uo pipefail
+
+dest="."
+archive=""
+pattern=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -d) shift; dest="${1:-.}" ;;
+    -d*) dest="${1#-d}" ;;
+    -*) : ;;
+    *)
+      if [ -z "$archive" ]; then archive="$1"; else pattern="$1"; fi
+      ;;
+  esac
+  shift
+done
+
+if [ -z "$archive" ]; then
+  echo "unzip shim: 缺少压缩包参数" >&2
+  exit 2
+fi
+if [ ! -f "$archive" ]; then
+  echo "unzip shim: 找不到压缩包 $archive" >&2
+  exit 2
+fi
+
+# 已经是 Windows 绝对路径的原样用，其余交给 cygpath 转换
+to_win() {
+  case "$1" in
+    [A-Za-z]:[\\/]*) printf '%s' "$1" ;;
+    *) cygpath -w "$1" ;;
+  esac
+}
+
+mkdir -p "$dest" || exit 1
+archive_win="$(to_win "$archive")"
+dest_win="$(to_win "$dest")"
+
+ok=0
+for tar_bsd in "/c/Windows/System32/tar.exe" "/c/WINDOWS/System32/tar.exe"; do
+  if [ -x "$tar_bsd" ]; then
+    if "$tar_bsd" -xf "$archive_win" -C "$dest_win"; then
+      ok=1
+    fi
+    break
+  fi
+done
+
+if [ "$ok" -ne 1 ]; then
+  powershell -NoProfile -NonInteractive -Command \
+    "Expand-Archive -LiteralPath '$archive_win' -DestinationPath '$dest_win' -Force" || exit 1
+fi
+
+# 有通配参数时取匹配文件并平铺到目标目录（等价 unzip 的通配 + -j）
+if [ -n "$pattern" ]; then
+  base="${pattern##*/}"
+  found="$(find "$dest" -type f -name "$base" 2>/dev/null | head -n 1)"
+  if [ -n "$found" ]; then
+    target="$dest/$base"
+    if [ "$found" != "$target" ]; then
+      mv -f "$found" "$target" || exit 1
+    fi
+  else
+    echo "unzip shim: 未找到匹配 $base 的文件" >&2
+    exit 1
+  fi
+fi
+
+exit 0

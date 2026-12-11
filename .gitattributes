@@ -1,3 +1,6 @@
 # opkg Packages 索引必须使用 Unix 换行符 (LF)
 /opkg/Packages text eol=lf
 /opkg/Packages.gz binary
+
+# shell 脚本必须是 Unix 换行符 (LF)，否则在 Linux / Git Bash 下执行会报错
+/tool/unzip-shim/unzip text eol=lf
