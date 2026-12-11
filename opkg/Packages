@@ -1,12 +1,12 @@
 Package: luci-app-afrp
-Version: 1.4.9
+Version: 1.4.10
 Depends: luci-base, uclient-fetch, ca-bundle, frpc
 License: MIT
 Section: luci
 Architecture: all
 Installed-Size: 60
-Filename: luci-app-afrp_1.4.9_all.ipk
-Size: 21573
-SHA256sum: 573a574b9d93524adffc59c8c3c0d67a30481f362df18ad48d5752c4b0d7f3ec
+Filename: luci-app-afrp_1.4.10_all.ipk
+Size: 21567
+SHA256sum: 10cfb48abfe724178c550a7511fea4e5c80d6d9649fff660d6939ea22e600445
 Description: AFRP frpc tunnel management by afrp.net
 
